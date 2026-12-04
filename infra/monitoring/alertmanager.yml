@@ -1,0 +1,10 @@
+# Sin credenciales: las alertas se ven en la interfaz de Alertmanager (puerto 9093 local) y en Grafana.
+# Para enviar correo o mensajes habria que agregar SMTP o un webhook con secreto fuera del repositorio.
+route:
+  receiver: interfaz
+  group_by: [alertname, instance]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+receivers:
+  - name: interfaz
