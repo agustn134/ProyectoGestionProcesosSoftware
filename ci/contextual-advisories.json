@@ -22,6 +22,16 @@
       "reference": "https://spring.io/security/cve-2026-47884/",
       "reason": "No existe XsltView/XsltViewResolver ni un handler /** que deduzca el nombre de vista de la solicitud. Se comprueba en fuente y contexto MVC. La versión sigue afectada.",
       "futureAction": "Antes de habilitar XSLT o mappings amplios, migrar a Spring 7.0.9+ o mantenimiento comercial 6.2.20; revisar al vencer."
+    },
+    {
+      "id": "GHSA-549f-4rpc-3rw9",
+      "alias": "CVE-2026-59281",
+      "package": "org.springframework:spring-web",
+      "version": "6.2.19",
+      "vendorSeverity": "MEDIUM",
+      "reference": "https://spring.io/security/cve-2026-59281",
+      "reason": "XSS reflejado a través de EscapedErrors/Errors.getFieldError() al renderizar errores de binding en una vista. No existe BindingResult, rejectValue, spring:bind ni th:errors en el código fuente de la API ni del Cliente (ambos verificados por búsqueda en src); la API expone solo JSON y el Cliente no usa ese mecanismo de Spring MVC. No hay parche open-source compatible: el único fix libre es Spring Framework 7.0.9 (requiere Spring Boot 4.x, salto mayor incompatible con el resto de dependencias del proyecto); el mantenimiento 6.2.20 que cubre la 6.2.x es solo soporte comercial.",
+      "futureAction": "Antes de usar BindingResult/Errors en una vista (JSP/Thymeleaf con spring:bind o th:errors), migrar a Spring Boot 4.x (Spring 7.0.9+) o adquirir el mantenimiento comercial 6.2.20; revisar al vencer."
     }
   ]
 }

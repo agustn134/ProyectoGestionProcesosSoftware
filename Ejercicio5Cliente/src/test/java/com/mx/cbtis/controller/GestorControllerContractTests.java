@@ -144,7 +144,7 @@ class GestorControllerContractTests {
                 when(mock.postForEntity(anyString(),any(),eq(Integer.class))).thenReturn(ResponseEntity.ok(1)))) {
             assertEquals("redirect:/inicio",controller.setSaveProyecto(project).getViewName());
             assertEquals("/Images/blanco.png",project.getFondo());
-            verify(http.constructed().get(0)).postForEntity("http://localhost:8081/addProyecto",project,Integer.class);
+            verify(http.constructed().get(0)).postForEntity("http://localhost:8081/updateProyecto",project,Integer.class);
         }
     }
 
@@ -310,7 +310,7 @@ class GestorControllerContractTests {
     }
 
     @Test void guardarTareaConservaProyectoEnLaRedireccion() {
-        Tareas task=new Tareas(); task.setId_proyecto(7);
+        Tareas task=new Tareas(); task.setId_proyecto(7); task.setNombre("Tarea");
         try (MockedConstruction<RestTemplate> http=mockConstruction(RestTemplate.class,(mock,context) ->
                 when(mock.postForEntity(anyString(),any(),eq(Integer.class))).thenReturn(ResponseEntity.ok(1)))) {
             ModelAndView result=controller.setSaveTareas(task);
@@ -355,7 +355,8 @@ class GestorControllerContractTests {
             assertEquals(1,controller.verificarTarea(task).getBody());
             assertEquals(1,controller.cambiosTareas(task).getBody());
             assertEquals(2,http.constructed().size());
-            http.constructed().forEach(mock -> verify(mock).postForEntity("http://localhost:8081/addTareas",task,Integer.class));
+            verify(http.constructed().get(0)).postForEntity("http://localhost:8081/addTareas",task,Integer.class);
+            verify(http.constructed().get(1)).postForEntity("http://localhost:8081/updateTareas",task,Integer.class);
         }
     }
 
