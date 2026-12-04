@@ -1,0 +1,42 @@
+groups:
+  - name: admin-proyectos
+    rules:
+      - alert: ServicioNoDisponible
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} no responde"
+          description: "El sondeo a {{ $labels.instance }} fallo durante mas de 1 minuto."
+
+      - alert: CPUServidorAlta
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU del servidor por encima de 80 %"
+
+      - alert: MemoriaServidorAlta
+        expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memoria del servidor por encima de 85 %"
+
+      - alert: DiscoCasiLleno
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Menos de 15 % de espacio libre en disco"
+
+      - alert: ContenedorReiniciado
+        expr: changes(container_start_time_seconds{name!=""}[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "El contenedor {{ $labels.name }} se reinicio"
