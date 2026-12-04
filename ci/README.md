@@ -31,3 +31,24 @@ Los reportes quedan en ci-reports/<módulo>/ y en los artefactos de Jenkins. No 
 OSV conserva dos avisos de Spring por servicio, con revisión contextual limitada y vencimiento; el resultado es PASS_WITH_CONTEXTUAL_EXCEPTIONS. Consultar [el documento técnico](../practica-3/parte-2/DOCUMENTO_TECNICO.md) y los JSON completos; no se presentan como cero avisos ni bibliotecas corregidas.
 
 Configuración para el equipo de la práctica: un ejecutor, MAVEN_OPTS=-Xmx512m y JAVA_TOOL_OPTIONS=-Xmx768m por job. Los trabajos esperan su turno; no se reduce la suite ni el umbral de cobertura.
+
+## Parte 3: seguridad ampliada y despliegue desde Jenkins
+
+La imagen de Jenkins incorpora ahora Semgrep 1.188.0, Trivy 0.70.0 y Ansible (ansible-core 2.17) además de OSV-Scanner y Gitleaks. Sigue sin montar el socket de Docker y sin recibir credenciales de AWS.
+
+Etapas nuevas en los pipelines del cliente y de la API, después de la revisión de fuente, dependencias y secretos:
+- SAST con Semgrep (ci/semgrep_scan.sh): reglas p/java y p/owasp-top-ten sobre el código fuente del módulo. Bloquean los hallazgos de severidad ERROR; WARNING e INFO quedan en semgrep-summary.json. Un análisis que no revisa ningún archivo no se declara limpio.
+- Trivy (ci/trivy_scan.sh): vulnerabilidades HIGH y CRITICAL del mismo SBOM CycloneDX que usa OSV, y configuración del Dockerfile. Las vulnerabilidades que OSV ya revisó en contexto (las dos de Spring, con vencimiento el 7 de diciembre de 2026) se conservan como revisadas; cualquier otra bloquea. Las excepciones de configuración deben declararse con justificación y vencimiento en ci/trivy-waivers.json y siguen visibles en el reporte.
+- Gitleaks ya se ejecutaba dentro de security_scan.sh desde la Parte 2.
+
+Pipeline de despliegue (infra/Jenkinsfile, trabajo aparte y manual): Gitleaks sobre infra, Trivy sobre la IaC de Terraform (los hallazgos se reportan y marcan la etapa como inestable), validación del playbook y despliegue con Ansible por SSH a la instancia EC2, y prueba de humo del cliente y de la API. Requiere la credencial ec2-ssh (SSH Username with private key, usuario ubuntu). Las imágenes se publican antes en ECR con infra\push-images.ps1 desde el equipo del administrador, porque la sesión de AWS vive allí.
+
+Escaneo de imágenes: infra\scan-images.ps1 ejecuta Trivy sobre las imágenes construidas por push-images.ps1 y guarda JSON y tabla en infra\evidencias\trivy-imagenes\.
+
+Reconstruir y reemplazar el controlador (mismo volumen jenkins_home):
+
+    docker build -t admin-proyectos-jenkins:parte3 ci
+    docker stop jenkins
+    docker rename jenkins jenkins-parte2-respaldo
+    docker run -d --name jenkins --restart unless-stopped -p 127.0.0.1:8090:8080 -v jenkins_home:/var/jenkins_home --network calidad-ci admin-proyectos-jenkins:parte3
+    docker network connect calidad-practica3 jenkins
