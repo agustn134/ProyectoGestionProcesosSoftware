@@ -1,0 +1,115 @@
+<mxfile host="app.diagrams.net" modified="2026-12-04T16:00:00.000Z" agent="Claude" version="24.7.5" type="device">
+  <diagram name="Arquitectura" id="arq-unidad3">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="dev" value="Desarrollador" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="github" value="GitHub&#10;agustn134/ProyectoGestionProcesosSoftware" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="220" y="250" width="180" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="jenkinsBox" value="Jenkins (CI)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="460" y="120" width="260" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="gitleaks" value="Gitleaks (secretos)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="220" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="semgrep" value="Semgrep (SAST)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="480" y="206" width="220" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="sonarqube" value="SonarQube (calidad)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="480" y="252" width="220" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="trivy" value="Trivy (dependencias, imagen e IaC)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="480" y="298" width="220" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="docker" value="Docker build y push a ECR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="480" y="344" width="220" height="36" as="geometry" />
+        </mxCell>
+
+        <mxCell id="terraform" value="Terraform&#10;(aprovisiona EC2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="780" y="180" width="140" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ansible" value="Ansible&#10;(configura y despliega)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="780" y="260" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="awsBox" value="AWS EC2 (us-east-2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#000000;verticalAlign=top;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="980" y="40" width="340" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="appBox" value="Aplicacion (compose.aws.yaml)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="90" width="300" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" value="frontend (Cliente) :8080" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="120" width="260" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="api (API) :8081" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="160" width="260" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="db (MariaDB)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="200" width="260" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="obsBox" value="Observabilidad" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#000000;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="260" width="300" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="prometheus" value="Prometheus" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="290" width="130" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="alertmanager" value="Alertmanager" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="290" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="grafana" value="Grafana" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="330" width="130" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="loki" value="Loki + Promtail" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="330" width="120" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="exporters" value="node-exporter + cAdvisor + blackbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="370" width="260" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="k6" value="k6&#10;(prueba de carga)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="580" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="render" value="Render (actual)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="220" y="420" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tidb" value="TiDB Cloud" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="220" y="490" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1l" value="git push" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="dev" target="github">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="checkout scm + mvn verify" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="github" target="jenkinsBox">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="pipeline IaC" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="jenkinsBox" target="terraform">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="terraform apply" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="terraform" target="ansible">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="ansible-playbook" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="ansible" target="awsBox">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="HTTP :8080" style="html=1;endArrow=block;elbow=vertical;startArrow=none;rounded=0;" edge="1" parent="1" source="k6" target="awsBox">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="rama featured/despliegue (respaldo que ya funciona)" style="html=1;endArrow=block;dashed=1;startArrow=none;rounded=0;" edge="1" parent="1" source="github" target="render">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" style="html=1;endArrow=block;startArrow=none;rounded=0;" edge="1" parent="1" source="render" target="tidb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
