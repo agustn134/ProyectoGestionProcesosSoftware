@@ -1,0 +1,20 @@
+{
+  "tool": "Semgrep",
+  "version": "1.188.0",
+  "rules": [
+    "p/java",
+    "p/owasp-top-ten"
+  ],
+  "filesScanned": 34,
+  "analysisErrors": 0,
+  "findingCount": 0,
+  "countsBySeverity": {
+    "ERROR": 0,
+    "WARNING": 0,
+    "INFO": 0
+  },
+  "policy": "Bloquean los hallazgos ERROR; WARNING e INFO se conservan sin ocultarse",
+  "status": "PASS",
+  "blockingFindingCount": 0,
+  "findings": []
+}

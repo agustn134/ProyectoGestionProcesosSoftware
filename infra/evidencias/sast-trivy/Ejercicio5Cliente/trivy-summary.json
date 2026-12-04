@@ -1,0 +1,32 @@
+{
+  "tool": "Trivy",
+  "module": "Ejercicio5Cliente",
+  "policy": "Bloquean HIGH y CRITICAL sin revisión contextual (dependencias) o sin excepción vigente (configuración)",
+  "packageCount": 70,
+  "status": "PASS_WITH_DOCUMENTED_EXCEPTIONS",
+  "blockingFindingCount": 0,
+  "blockingVulnerabilities": [],
+  "blockingMisconfigurations": [],
+  "reviewedVulnerabilities": [
+    {
+      "id": "CVE-2026-47884",
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.2.19",
+      "fixedVersion": "7.0.9",
+      "severity": "CRITICAL",
+      "title": "org.springframework/spring-webmvc: Spring Framework: Remote Code Execution via improper path limitation in XsltView",
+      "disposition": "REVISADA_EN_CONTEXTO_POR_OSV"
+    },
+    {
+      "id": "CVE-2026-47890",
+      "package": "org.springframework:spring-webmvc",
+      "version": "6.2.19",
+      "fixedVersion": "7.0.9",
+      "severity": "CRITICAL",
+      "title": "org.springframework/spring-webmvc: org.springframework/spring-webflux: Spring Framework: Stream corruption in Server-Sent Events (SSE) with view fragments",
+      "disposition": "REVISADA_EN_CONTEXTO_POR_OSV"
+    }
+  ],
+  "waivedMisconfigurations": [],
+  "suppressedFindings": []
+}

@@ -60,6 +60,18 @@ pipeline {
                 sh 'sh ci/security_scan.sh db-tests'
             }
         }
+
+        stage('SAST con Semgrep') {
+            steps {
+                sh 'sh ci/semgrep_scan.sh db-tests'
+            }
+        }
+
+        stage('Trivy dependencias y Dockerfile') {
+            steps {
+                sh 'sh ci/trivy_scan.sh db-tests'
+            }
+        }
     }
 
     post {

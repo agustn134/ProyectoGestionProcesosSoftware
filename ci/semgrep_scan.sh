@@ -3,7 +3,7 @@
 set -eu
 module="$1"
 case "$module" in
-  Ejercicio5Cliente|Ejercicio5MyAPIGestor) ;;
+  Ejercicio5Cliente|Ejercicio5MyAPIGestor|db-tests) ;;
   *) echo 'Módulo fuera del alcance permitido'; exit 2 ;;
 esac
 report="$WORKSPACE/ci-reports/$module"
