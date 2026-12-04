@@ -342,6 +342,9 @@ public class GestorController {
 	@PostMapping("/saveTarea")
 	public ModelAndView setSaveTareas(@ModelAttribute Tareas tareas) {
 		
+		if (tareas.getId_proyecto() == null || tareas.getNombre() == null || tareas.getNombre().isBlank()) {
+			return new ModelAndView("redirect:/inicio");
+		}
 		RestTemplate template = new RestTemplate();
 		String urlservicebd = apiBaseUrl + (tareas.getId_tarea() == null ? "/addTareas" : "/updateTareas");
 		ResponseEntity<Integer> response = template.postForEntity(urlservicebd, tareas, Integer.class);

@@ -5,7 +5,16 @@ $(document).ready(function() {
 
 	
 	var usuarioString = localStorage.getItem("usuario");
-	var usuario = JSON.parse(usuarioString);
+	var usuario = usuarioString ? JSON.parse(usuarioString) : null;
+	var idProyectoUrl = Number(new URLSearchParams(window.location.search).get('id_proyecto'));
+	if (!usuario) {
+		window.location.href = 'login';
+		return;
+	}
+	if (!Number.isSafeInteger(idProyectoUrl) || idProyectoUrl <= 0) {
+		window.location.href = 'inicio';
+		return;
+	}
 	var imagen = document.getElementById("imagenUsuario");
 	imagen.style.backgroundColor = usuario.imagen_usuario;
 	var inicial = usuario.nombre[0];
