@@ -1,0 +1,161 @@
+---
+# Configura el servidor EC2 (Docker, swap, acceso a ECR) y despliega la aplicacion con Docker Compose.
+# Es idempotente: se puede ejecutar varias veces y solo cambia lo que falta.
+- name: Configurar el servidor y desplegar la aplicacion
+  hosts: all
+  become: true
+  vars:
+    app_dir: /opt/admin-proyectos
+    ecr_registry: "184434794446.dkr.ecr.us-east-2.amazonaws.com"
+
+  tasks:
+    # ---------------- setup: Docker, swap y acceso a ECR ----------------
+    - name: Instalar requisitos para el repositorio de Docker
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, gnupg]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      tags: [setup]
+
+    - name: Descargar la llave del repositorio de Docker
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+      tags: [setup]
+
+    - name: Agregar el repositorio de Docker
+      ansible.builtin.apt_repository:
+        repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+        filename: docker
+        state: present
+      tags: [setup]
+
+    - name: Instalar Docker Engine, Compose y el asistente de credenciales de ECR
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+          - amazon-ecr-credential-helper
+        state: present
+        update_cache: true
+      tags: [setup]
+
+    - name: Docker encendido y habilitado al arrancar
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+      tags: [setup]
+
+    - name: Permitir al usuario ubuntu usar Docker
+      ansible.builtin.user:
+        name: ubuntu
+        groups: docker
+        append: true
+      tags: [setup]
+
+    - name: Revisar si ya existe el archivo de swap
+      ansible.builtin.stat:
+        path: /swapfile
+      register: swapfile
+      tags: [setup]
+
+    - name: Crear y activar 2 GB de swap (colchon de memoria)
+      ansible.builtin.shell: |
+        fallocate -l 2G /swapfile
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+      when: not swapfile.stat.exists
+      tags: [setup]
+
+    - name: Hacer permanente el swap
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: "/swapfile none swap sw 0 0"
+      tags: [setup]
+
+    - name: Carpeta de configuracion de Docker (root y ubuntu)
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: "{{ item.owner }}"
+        mode: "0700"
+      loop:
+        - { path: /root/.docker, owner: root }
+        - { path: /home/ubuntu/.docker, owner: ubuntu }
+      tags: [setup]
+
+    - name: Docker usa el rol del servidor para entrar a ECR (sin llaves guardadas)
+      ansible.builtin.copy:
+        content: |
+          {"credHelpers": {"{{ ecr_registry }}": "ecr-login"}}
+        dest: "{{ item.path }}/config.json"
+        owner: "{{ item.owner }}"
+        mode: "0600"
+      loop:
+        - { path: /root/.docker, owner: root }
+        - { path: /home/ubuntu/.docker, owner: ubuntu }
+      tags: [setup]
+
+    # ---------------- deploy: archivos y contenedores ----------------
+    - name: Carpeta de la aplicacion
+      ansible.builtin.file:
+        path: "{{ app_dir }}/db"
+        state: directory
+        mode: "0755"
+      tags: [deploy]
+
+    - name: Copiar docker compose
+      ansible.builtin.copy:
+        src: compose.aws.yaml
+        dest: "{{ app_dir }}/compose.yaml"
+        mode: "0644"
+      tags: [deploy]
+
+    - name: Copiar el esquema de la base de datos
+      ansible.builtin.copy:
+        src: schema.sql
+        dest: "{{ app_dir }}/db/schema.sql"
+        mode: "0644"
+      tags: [deploy]
+
+    - name: Copiar configuracion de monitoreo
+      ansible.builtin.copy:
+        src: monitoring/
+        dest: "{{ app_dir }}/monitoring/"
+        mode: preserve
+      tags: [deploy]
+
+    - name: Crear .env con contrasenas aleatorias (solo si no existe)
+      ansible.builtin.shell: |
+        umask 077
+        printf 'DB_PASSWORD=%s\nDB_ROOT_PASSWORD=%s\nECR_REGISTRY=%s\nIMAGE_TAG=latest\n' \
+          "$(openssl rand -hex 16)" "$(openssl rand -hex 16)" "{{ ecr_registry }}" > {{ app_dir }}/.env
+      args:
+        creates: "{{ app_dir }}/.env"
+        executable: /bin/bash
+      no_log: true
+      tags: [deploy]
+
+    - name: Agregar contrasena de Grafana al .env (solo si falta)
+      ansible.builtin.shell: |
+        umask 077
+        grep -q '^GRAFANA_ADMIN_PASSWORD=' {{ app_dir }}/.env || printf 'GRAFANA_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 12)" >> {{ app_dir }}/.env
+      args:
+        executable: /bin/bash
+      changed_when: false
+      no_log: true
+      tags: [deploy]
+
+    - name: Descargar imagenes y levantar la aplicacion y el monitoreo
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        pull: always
+        state: present
+      tags: [deploy]

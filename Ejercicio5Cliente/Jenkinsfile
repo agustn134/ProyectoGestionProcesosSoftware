@@ -26,6 +26,12 @@ pipeline {
         stage('Seguridad fuente dependencias y secretos') {
             steps { sh 'sh ci/security_scan.sh Ejercicio5Cliente' }
         }
+        stage('SAST con Semgrep') {
+            steps { sh 'sh ci/semgrep_scan.sh Ejercicio5Cliente' }
+        }
+        stage('Trivy dependencias y Dockerfile') {
+            steps { sh 'sh ci/trivy_scan.sh Ejercicio5Cliente' }
+        }
         stage('Analisis Sonar y puerta de calidad') {
             steps {
                 withSonarQubeEnv('SonarQube') {
