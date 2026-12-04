@@ -1,0 +1,104 @@
+// Pipeline de despliegue en AWS (Unidad 3). Se ejecuta a mano desde Jenkins.
+//
+// Que hace: revisa secretos y configuracion de la IaC, valida el playbook y despliega con Ansible por SSH
+// en la instancia EC2; despues comprueba que la aplicacion responde.
+//
+// Que NO hace: construir ni publicar las imagenes en ECR. Eso lo hace infra/push-images.ps1 desde el equipo del
+// administrador, porque la sesion de AWS vive alli y Jenkins no recibe credenciales de AWS ni el socket de Docker.
+// El servidor descarga las imagenes con su propio rol de IAM (docker compose pull: always).
+//
+// Requiere en Jenkins Credentials: ec2-ssh (SSH Username with private key; usuario ubuntu).
+pipeline {
+    agent any
+    parameters {
+        string(name: 'SERVER_IP', defaultValue: '77.112.49.81', description: 'IP elastica del servidor (terraform output public_ip)')
+        choice(name: 'TAGS', choices: ['deploy', 'setup,deploy'], description: 'deploy actualiza la aplicacion; setup,deploy tambien configura Docker en un servidor nuevo')
+        booleanParam(name: 'DESPLEGAR', defaultValue: true, description: 'Desmarcar para ejecutar solo las verificaciones')
+    }
+    environment {
+        ANSIBLE_HOST_KEY_CHECKING = 'False'
+        ANSIBLE_PIPELINING = 'True'
+        ANSIBLE_NOCOLOR = '1'
+    }
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+    stages {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Secretos en la infraestructura (Gitleaks)') {
+            steps {
+                sh '''
+                    mkdir -p ci-reports/infra
+                    gitleaks version > ci-reports/infra/gitleaks-version.txt
+                    gitleaks dir infra --config .gitleaks.toml --redact=100 \
+                      --report-format=json --report-path ci-reports/infra/gitleaks.json --exit-code=1
+                '''
+            }
+        }
+        stage('Configuracion de la IaC (Trivy)') {
+            // Los hallazgos se conservan y se revisan, pero no detienen el despliegue de infraestructura ya creada.
+            steps {
+                catchError(buildResult: 'SUCCESS', stageResult: 'UNSTABLE') {
+                    sh '''
+                        mkdir -p ci-reports/infra
+                        trivy --version > ci-reports/infra/trivy-version.txt
+                        trivy config --quiet --severity HIGH,CRITICAL --format json \
+                          --output ci-reports/infra/trivy-iac.json infra/terraform
+                        python3 ci/trivy_gate.py --config ci-reports/infra/trivy-iac.json --waivers ci/trivy-waivers.json \
+                          --output ci-reports/infra/trivy-iac-summary.json --module infra
+                    '''
+                }
+            }
+        }
+        stage('Validar el playbook de Ansible') {
+            steps {
+                sh '''
+                    rm -rf ansible-work && mkdir ansible-work
+                    cp infra/ansible/playbook.yml infra/ansible/ansible.cfg ansible-work/
+                    cp infra/compose.aws.yaml db/schema.sql ansible-work/
+                    cp -r infra/monitoring ansible-work/monitoring
+                    cd ansible-work
+                    ansible --version | head -1 > ../ci-reports/infra/ansible-version.txt
+                    ansible-playbook --syntax-check -i localhost, playbook.yml
+                '''
+            }
+        }
+        stage('Desplegar con Ansible') {
+            when { expression { params.DESPLEGAR } }
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'ec2-ssh', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
+                    sh '''#!/bin/bash
+                        set -o pipefail
+                        cd ansible-work
+                        ansible-playbook -i "$SERVER_IP," -u "$SSH_USER" --private-key "$SSH_KEY" \
+                          --tags "$TAGS" playbook.yml 2>&1 | tee ../ci-reports/infra/ansible-deploy.log
+                    '''
+                }
+            }
+        }
+        stage('Prueba de humo') {
+            when { expression { params.DESPLEGAR } }
+            steps {
+                sh '''
+                    curl -fsS --retry 12 --retry-delay 5 --retry-connrefused -o /dev/null \
+                      -w "GET /login -> %{http_code} en %{time_total}s\\n" "http://$SERVER_IP:8080/login" \
+                      | tee ci-reports/infra/prueba-de-humo.txt
+                    curl -fsS -X POST -o /dev/null \
+                      -w "POST /consultarProyectos -> %{http_code} en %{time_total}s\\n" "http://$SERVER_IP:8080/consultarProyectos" \
+                      | tee -a ci-reports/infra/prueba-de-humo.txt
+                '''
+            }
+        }
+    }
+    post {
+        always {
+            sh 'rm -rf ansible-work'
+            archiveArtifacts artifacts: 'ci-reports/infra/**', allowEmptyArchive: true
+        }
+    }
+}

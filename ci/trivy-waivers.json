@@ -1,0 +1,4 @@
+{
+  "scope": "Excepciones documentadas de configuración de Trivy; no eliminan el hallazgo del reporte, solo evitan que bloquee",
+  "waivers": []
+}
